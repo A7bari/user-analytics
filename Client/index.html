@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>SimpleChairs – Sit better, work happier</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="home">
+<nav class="nav">
+    <div class="brand"><a data-track="nav" href="index.html">SimpleChairs</a></div>
+    <div>
+        <a data-track="nav" href="catalog.html">Catalog</a>
+        <a data-track="nav" href="about.html">About</a>
+        <a data-track="nav" href="#" onclick="Analytics.checkoutStart(); return false;">Checkout</a>
+    </div>
+</nav>
+
+<main class="container">
+    <section class="hero">
+        <div class="panel">
+            <h1>Ergonomic chairs for real people</h1>
+            <p style="color:#9ca3af">Engineered for comfort, priced for everyone. Find your perfect seat.</p>
+            <div style="display:flex; gap:10px; margin-top:10px;">
+                <a data-track="nav" class="btn" href="catalog.html">Shop now</a>
+                <button class="btn secondary" onclick="Analytics.causeError()">Trigger Demo Error</button>
+            </div>
+            <p class="badge" style="margin-top:12px;">Tip: click “Trigger Demo Error” to test error tracking</p>
+        </div>
+        <div class="panel">
+            <img alt="Hero chair" src="https://images.unsplash.com/photo-1549187774-b4e9b0445b41?q=80&w=1600&auto=format&fit=crop" style="width:100%; border-radius:10px;" />
+        </div>
+    </section>
+
+    <section style="margin-top:28px;">
+        <h2>Join our newsletter</h2>
+        <form onsubmit="event.preventDefault(); Analytics.newsletterSignup(this.email.value); this.reset();">
+            <input required name="email" type="email" placeholder="you@example.com"
+                   style="padding:10px 12px; border-radius:10px; border:1px solid #1f2937; background:#0b1220; color:#e5e7eb; width:260px; margin-right:8px;">
+            <button class="btn">Subscribe</button>
+        </form>
+        <p style="color:#9ca3af; font-size:14px; margin-top:6px;">We record an event, but we don’t send your full email (PII) – just a truncated label in the analytics demo.</p>
+    </section>
+</main>
+
+<footer class="container footer">
+    <div>© <span id="y"></span> SimpleChairs. All rights reserved.</div>
+</footer>
+
+<script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+<script src="assets/js/tiny-event-collector.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

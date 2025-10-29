@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Catalog – SimpleChairs</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="catalog">
+<nav class="nav">
+    <div class="brand"><a data-track="nav" href="index.html">SimpleChairs</a></div>
+    <div>
+        <a data-track="nav" href="catalog.html">Catalog</a>
+        <a data-track="nav" href="about.html">About</a>
+        <a data-track="nav" href="#" onclick="Analytics.checkoutStart(); return false;">Checkout</a>
+    </div>
+</nav>
+
+<main class="container">
+    <h1>Our best sellers</h1>
+    <div id="catalog" class="grid" aria-live="polite"></div>
+</main>
+
+<footer class="container footer">
+    <div>© <span id="y"></span> SimpleChairs.</div>
+</footer>
+
+<script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+<script src="assets/js/tiny-event-collector.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

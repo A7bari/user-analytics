@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>About – SimpleChairs</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="about">
+<nav class="nav">
+    <div class="brand"><a data-track="nav" href="index.html">SimpleChairs</a></div>
+    <div>
+        <a data-track="nav" href="catalog.html">Catalog</a>
+        <a data-track="nav" href="about.html">About</a>
+        <a data-track="nav" href="#" onclick="Analytics.checkoutStart(); return false;">Checkout</a>
+    </div>
+</nav>
+
+<main class="container">
+    <h1>About SimpleChairs</h1>
+    <p style="color:#9ca3af; max-width:70ch">
+        We believe good posture shouldn’t be a luxury. Our mission is to build ergonomic chairs that don’t break the bank.
+    </p>
+    <p class="badge">Visits and navigation clicks are tracked via your client library.</p>
+    <p><span class="kbd">Tip</span> Use DevTools → Network to see POSTs to <code>/collect</code>.</p>
+</main>
+
+<footer class="container footer">
+    <div>© <span id="y"></span> SimpleChairs.</div>
+</footer>
+
+<script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+<script src="assets/js/tiny-event-collector.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

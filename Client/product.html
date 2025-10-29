@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Product – SimpleChairs</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body data-page="product">
+<nav class="nav">
+    <div class="brand"><a data-track="nav" href="index.html">SimpleChairs</a></div>
+    <div>
+        <a data-track="nav" href="catalog.html">Catalog</a>
+        <a data-track="nav" href="about.html">About</a>
+        <a data-track="nav" href="#" onclick="Analytics.checkoutStart(); return false;">Checkout</a>
+    </div>
+</nav>
+
+<main class="container">
+    <div class="hero">
+        <div class="panel">
+            <img id="p-img" alt="Product image" style="width:100%; border-radius:10px;" />
+        </div>
+        <div class="panel">
+            <h1 id="p-title">Loading…</h1>
+            <p class="price" id="p-price">$0.00</p>
+            <p id="p-desc" style="color:#9ca3af">…</p>
+            <div style="display:flex; gap:10px; margin-top:10px;">
+                <button class="btn" id="addCartBtn">Add to cart</button>
+                <button class="btn secondary" onclick="history.back()">Back</button>
+            </div>
+            <p class="badge" style="margin-top:12px;">Product views + add-to-cart events will be sent</p>
+        </div>
+    </div>
+</main>
+
+<footer class="container footer">
+    <div>© <span id="y"></span> SimpleChairs.</div>
+</footer>
+
+<script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+<script src="assets/js/tiny-event-collector.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+    // Attach add-to-cart after product loads via app.js
+    (function watchForBtn() {
+      const btn = document.getElementById('addCartBtn');
+      const params = new URLSearchParams(location.search);
+      const id = params.get('id');
+      if (btn && id) {
+        btn.addEventListener('click', () => Analytics.addToCart(id));
+      } else {
+        setTimeout(watchForBtn, 50);
+      }
+    })();
+</script>
+</body>
+</html>
