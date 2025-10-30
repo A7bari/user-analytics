@@ -4,7 +4,7 @@
   // ---- 1) Initialize analytics (your client library) ----
   // NOTE: replace endpoint with your actual backend endpoint (e.g., '/collect' or full URL).
   TinyEventCollector.init({
-    endpoint: 'http://localhost:8080/collect',
+    endpoint: 'http://localhost:8090/collect',
     siteId: 101,                    // must be > 0
     visitorId: getOrCreateVisitor(),// cookie/localStorage-based anonymous id
     recordingFlag: false,
