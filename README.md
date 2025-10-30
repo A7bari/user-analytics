@@ -1,6 +1,6 @@
 # User Analytics Pipeline (Spring Boot + Kafka + Kafka Connect + Elasticsearch)
 
-Production-grade event processing pipeline that collects frontend analytics events, streams them through Kafka, aggregates sessions in real time, and ships data to Elasticsearch for search and dashboards. Includes:
+An event processing pipeline that collects frontend analytics events, streams them through Kafka, aggregates sessions in real time, and ships data to Elasticsearch for search and dashboards. Includes:
 
 - Collector service (Spring Boot WebFlux + Kafka producer + Kafka Streams)
 - Kafka, Zookeeper, Kafka UI, Kafka Connect
@@ -323,6 +323,3 @@ python3 -m http.server 5500 -d Client
   - index.html, catalog.html, product.html, about.html
 - docker-compose.yml
 - connect_elastic.sh
-
----
-
