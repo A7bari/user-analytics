@@ -41,9 +41,15 @@ public class KafkaProducerConfig {
     @Value("${spring.kafka.producer.properties.schema.registry.url}")
     private String schemaRegistryUrl;
 
+    @Value("${app.kafka.topic.events:raw-events}")
+    private String EVENT_TOPIC;
+
+    @Value("${app.kafka.topic.session:session-events}")
+    private String SESSION_TOPIC;
+
     @Bean
     public NewTopic rawEventsTopic() {
-        return TopicBuilder.name("raw-events")
+        return TopicBuilder.name(EVENT_TOPIC)
                 .partitions(3)
                 .replicas(1)
                 .build();
@@ -51,7 +57,7 @@ public class KafkaProducerConfig {
 
     @Bean
     public NewTopic sessionEventsTopic() {
-        return TopicBuilder.name("session-events")
+        return TopicBuilder.name(SESSION_TOPIC)
                 .partitions(3)
                 .replicas(1)
                 .build();
@@ -84,7 +90,7 @@ public class KafkaProducerConfig {
 
     @Bean
     public KStream<String, RawEvent> sessions(StreamsBuilder builder) {
-        KStream<String, RawEvent> raw = builder.stream("raw-events",
+        KStream<String, RawEvent> raw = builder.stream(EVENT_TOPIC,
                 Consumed.with(Serdes.String(), new JsonSerde<>(RawEvent.class)));
 
         KTable<Windowed<String>, RawSession> aggregated =  raw.groupBy((key, evt) -> evt.getVisitorId(), Grouped.with(Serdes.String(), new JsonSerde<>(RawEvent.class)))
@@ -125,7 +131,7 @@ public class KafkaProducerConfig {
                         System.out.println(" ### session : " + s.getSessionId() + " | started " + s.getDisplayTime());
                     }
                 })
-                .to("session-events", Produced.with(Serdes.String(), new JsonSerde<>(RawSession.class)));
+                .to(SESSION_TOPIC, Produced.with(Serdes.String(), new JsonSerde<>(RawSession.class)));
 
         return raw;
     }
