@@ -73,9 +73,6 @@ public class KafkaProducerConfig {
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
 
-//        props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, KafkaAvroSerializer.class);
-        props.put("schema.registry.url", schemaRegistryUrl);
-        // reliability tweaks
         props.put(ProducerConfig.ACKS_CONFIG, "all");
         props.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
         props.put(ProducerConfig.LINGER_MS_CONFIG, 5);
@@ -93,45 +90,50 @@ public class KafkaProducerConfig {
         KStream<String, RawEvent> raw = builder.stream(EVENT_TOPIC,
                 Consumed.with(Serdes.String(), new JsonSerde<>(RawEvent.class)));
 
-        KTable<Windowed<String>, RawSession> aggregated =  raw.groupBy((key, evt) -> evt.getVisitorId(), Grouped.with(Serdes.String(), new JsonSerde<>(RawEvent.class)))
-                .windowedBy(SessionWindows.ofInactivityGapWithNoGrace(Duration.ofMinutes(5)))
+        KTable<Windowed<String>, RawSession> aggregated =  raw
+                .groupBy((key, evt) -> evt.getVisitorId(), Grouped.with(Serdes.String(), new JsonSerde<>(RawEvent.class)))
+                .windowedBy(SessionWindows.ofInactivityGapAndGrace(Duration.ofMinutes(5), Duration.ofSeconds(60)))
                 .<RawSession>aggregate(
                         RawSession::new,
                         (String s, RawEvent rawEvent, RawSession sessions) -> {
-                            sessions.getEvents().add(rawEvent.getEventId().toString());
+                            if (sessions.getEvents() == null) sessions.setEvents(new ArrayList<>());
+                            if (rawEvent.getEventId() != null) sessions.getEvents().add(rawEvent.getEventId().toString());
                             return sessions;
                         },
-                        (String s, RawSession s1, RawSession s2) -> {
-                            s1.getEvents().addAll(s2.getEvents());
-                            return s1;
+                        (String s, RawSession left, RawSession right) -> {
+                            if (left.getEvents() == null) left.setEvents(new ArrayList<>());
+                            if (right.getEvents() != null) left.getEvents().addAll(right.getEvents());
+                            return left;
                         },
                         Materialized.<String, RawSession, SessionStore<Bytes, byte[]>>as("session-event-store")
                                 .withKeySerde(Serdes.String())
                                 .withValueSerde(new JsonSerde<>(RawSession.class))
                 );
 
-                aggregated.toStream()
-                .map((winKey, s) -> {
-                    String sessionId = winKey.key() + "-" + winKey.window().start();
-                    String visitorId = winKey.key();
-                    long startTs = winKey.window().start();
+                aggregated
+                        .toStream()
+                        .filter((winKey, s) -> s != null)
+                        .map((winKey, s) -> {
+                        String sessionId = winKey.key() + "-" + winKey.window().start();
+                        String visitorId = winKey.key();
+                        long startTs = winKey.window().start();
 
-                    s.setSessionId(sessionId);
-                    s.setVisitorId(visitorId);
-                    s.setStartTs(startTs);
-                    s.setDisplayTime(Instant.ofEpochMilli(startTs)
-                            .atZone(ZoneId.systemDefault()) // or use ZoneId.of("UTC")
-                            .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+                        s.setSessionId(sessionId);
+                        s.setVisitorId(visitorId);
+                        s.setStartTs(startTs);
+                        s.setDisplayTime(Instant.ofEpochMilli(startTs)
+                                .atZone(ZoneId.systemDefault()) // or use ZoneId.of("UTC")
+                                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
 
-                    return KeyValue.pair(sessionId, s);
-                })
-                .peek(new ForeachAction<String, RawSession>() {
-                    @Override
-                    public void apply(String key, RawSession s) {
-                        System.out.println(" ### session : " + s.getSessionId() + " | started " + s.getDisplayTime());
-                    }
-                })
-                .to(SESSION_TOPIC, Produced.with(Serdes.String(), new JsonSerde<>(RawSession.class)));
+                        return KeyValue.pair(sessionId, s);
+                    })
+                    .peek(new ForeachAction<String, RawSession>() {
+                        @Override
+                        public void apply(String key, RawSession s) {
+                            System.out.println(" ### session : " + s.getSessionId() + " | started " + s.getDisplayTime());
+                        }
+                    })
+                    .to(SESSION_TOPIC, Produced.with(Serdes.String(), new JsonSerde<>(RawSession.class)));
 
         return raw;
     }
